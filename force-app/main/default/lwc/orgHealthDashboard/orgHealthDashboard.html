@@ -1,0 +1,85 @@
+<template>
+    <lightning-card title="Salesforce Org Health Dashboard" icon-name="utility:activity">
+        <div class="slds-m-around_medium">
+
+            <!-- Refresh Button -->
+            <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-text-align_right">
+                    <lightning-button label="Refresh" icon-name="utility:refresh"
+                        onclick={handleRefresh} disabled={isLoading}></lightning-button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Error State -->
+            <template if:true={hasError}>
+                <div class="slds-notify slds-notify_alert slds-theme_error">
+                    <span>{errorMessage}</span>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <!-- Section: Governor Limits -->
+                <div class="slds-m-bottom_large">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_small">⚡ Governor Limits</h2>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <template for:each={limitTiles} for:item="tile">
+                            <div key={tile.label} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-m-bottom_small">
+                                <div class={tile.cardClass}>
+                                    <div class="slds-text-title slds-m-bottom_xx-small">{tile.label}</div>
+                                    <div class="slds-text-heading_small">
+                                        {tile.used} / {tile.max}
+                                    </div>
+                                    <lightning-progress-bar value={tile.percent} size="small"
+                                        variant={tile.variant}></lightning-progress-bar>
+                                    <div class="slds-text-body_small slds-m-top_xx-small">{tile.percent}% used</div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Section: Metadata Stats -->
+                <div class="slds-m-bottom_large">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_small">📦 Metadata Overview</h2>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <template for:each={metadataTiles} for:item="tile">
+                            <div key={tile.label} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-m-bottom_small">
+                                <div class="slds-box slds-theme_shade slds-text-align_center">
+                                    <div class="slds-text-heading_large slds-text-color_success">{tile.count}</div>
+                                    <div class="slds-text-body_small">{tile.label}</div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Section: Health Score -->
+                <div class="slds-m-bottom_large">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_small">🏥 Overall Health Score</h2>
+                    <div class="slds-box slds-text-align_center" style="padding: 2rem;">
+                        <div class={healthScoreClass} style="font-size: 3rem; font-weight: bold;">{healthScore}/100</div>
+                        <div class="slds-text-body_regular slds-m-top_small">{healthLabel}</div>
+                    </div>
+                </div>
+
+                <!-- Section: Snapshot History -->
+                <div>
+                    <h2 class="slds-text-heading_medium slds-m-bottom_small">📜 Snapshot History</h2>
+                    <lightning-datatable
+                        data={snapshots}
+                        columns={columns}
+                        key-field="Id"
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
